@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,6 +33,23 @@ export function DonationForm({
   const [destinationAddress, setDestinationAddress] = useState('');
   const [signedData, setSignedData] = useState<{ signature: string; key: string } | null>(null);
   const [isSigning, setIsSigning] = useState(false);
+
+  // Load destination address from localStorage on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedAddress = localStorage.getItem('scavenger_destination_address');
+      if (savedAddress) {
+        setDestinationAddress(savedAddress);
+      }
+    }
+  }, []);
+
+  // Persist destination address to localStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined' && destinationAddress) {
+      localStorage.setItem('scavenger_destination_address', destinationAddress);
+    }
+  }, [destinationAddress]);
 
   const message = createDonationMessage(destinationAddress.trim());
 

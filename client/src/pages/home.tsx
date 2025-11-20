@@ -19,6 +19,17 @@ export default function Home() {
   const [donationResponse, setDonationResponse] = useState<DonationSuccessResponse | DonationErrorResponse | null>(null);
   const [isError, setIsError] = useState(false);
   const [selectedOriginalAddress, setSelectedOriginalAddress] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<string>('reset');
+
+  // Load active tab from localStorage on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedTab = localStorage.getItem('scavenger_active_tab');
+      if (savedTab === 'reset' || savedTab === 'donate') {
+        setActiveTab(savedTab);
+      }
+    }
+  }, []);
 
   // Sync selectedOriginalAddress with wallet.address on wallet connection/change
   useEffect(() => {
@@ -26,6 +37,13 @@ export default function Home() {
       setSelectedOriginalAddress(wallet.address);
     }
   }, [wallet.address, availableAddresses]);
+
+  // Persist active tab to localStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('scavenger_active_tab', activeTab);
+    }
+  }, [activeTab]);
 
   const handleAddressSelection = (address: string) => {
     setSelectedOriginalAddress(address);
@@ -104,6 +122,10 @@ export default function Home() {
     setIsError(false);
   };
 
+  const handleTabChange = (value: string) => {
+    setActiveTab(value);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -169,7 +191,7 @@ export default function Home() {
                 onReset={handleReset}
               />
             ) : availableAddresses.length > 0 ? (
-              <Tabs defaultValue="reset" className="w-full max-w-3xl mx-auto">
+              <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full max-w-3xl mx-auto">
                 <TabsList className="grid w-full grid-cols-2">
                   <TabsTrigger value="reset" data-testid="tab-reset">
                     Reset to My Address
